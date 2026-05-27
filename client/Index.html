@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APTH – Task Manager</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --card: #16161f;
+      --border: #22222e;
+      --accent: #7c6aff;
+      --accent2: #ff6a8a;
+      --green: #3dffa0;
+      --yellow: #ffd166;
+      --text: #e8e8f0;
+      --muted: #5a5a72;
+      --danger: #ff4466;
+      --radius: 10px;
+      --mono: 'Space Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    /* ── Auth ── */
+    #auth-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 60% 40%, #1a0a2e 0%, var(--bg) 65%);
+    }
+
+    .auth-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 40px;
+      width: 400px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      animation: slideUp 0.4s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-logo {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .auth-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 32px;
+      line-height: 1.2;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--card);
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 20px;
+      border-radius: var(--radius);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-primary:hover {
+      background: #6a58ee;
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: #0a0a0f;
+    }
+
+    .btn-success:hover {
+      opacity: 0.88;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      opacity: 0.88;
+    }
+
+    .btn-warning {
+      background: var(--yellow);
+      color: #0a0a0f;
+    }
+
+    .btn-warning:hover {
+      opacity: 0.88;
+    }
+
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 12px;
+    }
+
+    /* ── App ── */
+    #app-screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-logo {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 2px;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+
+    .badge-prod {
+      background: rgba(124, 106, 255, 0.15);
+      color: var(--accent);
+    }
+
+    .badge-stress {
+      background: rgba(255, 106, 138, 0.15);
+      color: var(--accent2);
+    }
+
+    .nav {
+      display: flex;
+      gap: 2px;
+      padding: 0 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-right {
+      margin-left: auto;
+    }
+
+    .task-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .task-table th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-row {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .task-row:hover {
+      background: rgba(124, 106, 255, 0.06);
+    }
+
+    .task-row.selected {
+      background: rgba(124, 106, 255, 0.12);
+    }
+
+    .task-row.overdue td:first-child {
+      border-left: 3px solid var(--danger);
+    }
+
+    .task-row.done td {
+      opacity: 0.5;
+    }
+
+    .task-row td {
+      padding: 12px 12px;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+
+    .pill-pending {
+      background: rgba(255, 209, 102, 0.15);
+      color: var(--yellow);
+    }
+
+    .pill-done {
+      background: rgba(61, 255, 160, 0.15);
+      color: var(--green);
+    }
+
+    .pill-overdue {
+      background: rgba(255, 68, 102, 0.15);
+      color: var(--danger);
+    }
+
+    .diff-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .diff-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .logs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .log-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .log-box h3 {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .log-entry {
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .log-date {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .suggest-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .suggest-card:hover {
+      border-color: var(--accent);
+    }
+
+    .suggest-card.read {
+      opacity: 0.45;
+    }
+
+    .suggest-card.selected {
+      border-color: var(--green);
+      background: rgba(61, 255, 160, 0.05);
+    }
+
+    .suggest-status {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+
+    .suggest-status.unread {
+      background: var(--accent);
+    }
+
+    .suggest-status.done {
+      background: var(--green);
+    }
+
+    .suggest-body {
+      flex: 1;
+    }
+
+    .suggest-task {
+      font-size: 11px;
+      color: var(--accent);
+      font-family: var(--mono);
+      margin-bottom: 4px;
+    }
+
+    .suggest-text {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .suggest-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+      width: 480px;
+      max-width: 95vw;
+      animation: slideUp 0.3s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--card);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+    }
+
+    .subtask-item:hover {
+      border-color: var(--border);
+    }
+
+    .subtask-item.selected {
+      border-color: var(--accent);
+      background: rgba(124, 106, 255, 0.08);
+    }
+
+    .subtask-item.done {
+      opacity: 0.5;
+    }
+
+    .subtask-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .subtask-item.done .subtask-check {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    .empty-text {
+      font-size: 14px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 13px;
+      z-index: 999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      max-width: 320px;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    #toast.success {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    #toast.error {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    #toast.info {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    select,
+    textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      outline: none;
+    }
+
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* ── Minimal Sliders ── */
+    .slider-field {
+      margin-bottom: 16px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .slider-track {
+      flex: 1;
+      position: relative;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border);
+    }
+
+    .slider-track input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      outline: none;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .slider-track input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text);
+      border: none;
+      box-shadow: none;
+      transition: transform 0.15s;
+    }
+
+    .slider-track input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.3);
+    }
+
+    .slider-track input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text);
+      border: none;
+    }
+
+    .slider-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      border-radius: 2px;
+      pointer-events: none;
+      transition: width 0.1s, background 0.3s;
+    }
+
+    .slider-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      min-width: 32px;
+      text-align: right;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    /* ════════════════════════════════════
+     DATETIME PICKER — stile circolare
+  ════════════════════════════════════ */
+    .dt-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .dt-trigger {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.2s;
+      user-select: none;
+    }
+
+    .dt-trigger:hover {
+      border-color: var(--accent);
+    }
+
+    .dt-trigger .placeholder {
+      color: var(--muted);
+    }
+
+    .dt-trigger svg {
+      opacity: 0.5;
+      flex-shrink: 0;
+    }
+
+    /* Overlay picker */
+    .dt-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .dt-overlay.open {
+      display: flex;
+    }
+
+    .dt-picker {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 28px 24px;
+      width: 360px;
+      max-width: 95vw;
+      animation: slideUp 0.3s ease;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
+    }
+
+    .dt-picker-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* Date grid */
+    .dt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .dt-month-label {
+      font-size: 16px;
+      font-weight: 700;
+      font-family: var(--mono);
+      color: var(--text);
+    }
+
+    .dt-nav {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .dt-nav:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dt-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .dt-weekdays span {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .dt-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+
+    .dt-day {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-family: var(--mono);
+    }
+
+    .dt-day:hover:not(.empty):not(.today-selected) {
+      background: rgba(124, 106, 255, 0.2);
+      color: var(--accent);
+    }
+
+    .dt-day.today {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .dt-day.selected {
+      background: var(--accent);
+      color: white !important;
+    }
+
+    .dt-day.other-month {
+      color: var(--muted);
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .dt-day.empty {
+      cursor: default;
+    }
+
+    /* Divider */
+    .dt-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    /* Clock dials */
+    .dt-time-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .dt-clocks {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .dt-clock-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dt-clock-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Circular dial */
+    .dt-clock {
+      position: relative;
+      width: 120px;
+      height: 120px;
+    }
+
+    .dt-clock svg {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+    }
+
+    .dt-clock-display {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Ticks on the dial are rendered in SVG */
+
+    .dt-colon {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--muted);
+      align-self: center;
+      padding-bottom: 20px;
+    }
+
+    /* Footer buttons */
+    .dt-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .dt-btn {
+      padding: 9px 22px;
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+    }
+
+    .dt-btn-cancel {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .dt-btn-cancel:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .dt-btn-ok {
+      background: var(--accent);
+      color: white;
+    }
+
+    .dt-btn-ok:hover {
+      background: #6a58ee;
+    }
+  </style>
+  <base target="_blank">
+</head>
+
+<body>
+
+  <!-- ══ AUTH ══ -->
+  <div id="auth-screen">
+    <div class="auth-box">
+      <div class="auth-logo">APTH</div>
+      <div class="auth-title">Task Manager</div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab('login')">Accedi</div>
+        <div class="auth-tab" onclick="switchAuthTab('register')">Registrati</div>
+      </div>
+      <div id="login-form">
+        <div class="field"><label>Username</label><input type="text" id="l-user" placeholder="mario_rossi" /></div>
+        <div class="field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••"
+            onkeydown="if(event.key==='Enter') doLogin()" /></div>
+        <button class="btn btn-primary" onclick="doLogin()">Accedi</button>
+      </div>
+      <div id="register-form" style="display:none">
+        <div class="field"><label>Username</label><input type="text" id="r-user" placeholder="mario_rossi" /></div>
+        <div class="field"><label>Password</label><input type="password" id="r-pass" placeholder="••••••••" /></div>
+        <div class="field"><label>Email</label><input type="email" id="r-email" placeholder="mario@email.com" /></div>
+        <button class="btn btn-primary" onclick="doRegister()">Crea account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ APP ══ -->
+  <div id="app-screen">
+    <div class="topbar">
+      <div class="topbar-logo">APTH // TASK MANAGER</div>
+      <div class="topbar-user">
+        <span id="top-username"></span>
+        <span class="badge badge-prod" id="top-prod">– / 5</span>
+        <span class="badge badge-stress" id="top-stress">– / 100</span>
+        <button class="btn btn-ghost btn-sm" onclick="doLogout()">Esci</button>
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-tab active" onclick="showPanel('tasks',this)">Task</div>
+      <div class="nav-tab" onclick="showPanel('stats',this)">Statistiche</div>
+      <div class="nav-tab" onclick="showPanel('suggest',this)">Suggerimenti</div>
+    </div>
+
+    <div class="content">
+
+      <!-- TASK -->
+      <div class="panel active" id="panel-tasks">
+        <div class="toolbar">
+          <button class="btn btn-primary btn-sm" onclick="openNewTaskModal()">Nuovo Task</button>
+          <button class="btn btn-success btn-sm" onclick="completeTask()">Completa</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTask()">Elimina</button>
+          <button class="btn btn-warning btn-sm" onclick="openSubtasksModal()">Subtask</button>
+          <div class="toolbar-right">
+            <select id="filter-status" onchange="loadTasks()" style="width:auto; padding:7px 14px; font-size:12px;">
+              <option value="">Tutti</option>
+              <option value="pending">In corso</option>
+              <option value="completed">Completati</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="refreshAll()" style="margin-left:8px;">Aggiorna</button>
+          </div>
+        </div>
+        <div id="task-list">
+          <div class="empty">
+            <div class="empty-icon">—</div>
+            <div class="empty-text">Nessun task</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="panel" id="panel-stats">
+        <div class="toolbar">
+          <span style="font-size:12px;color:var(--muted);">📡 Gli agenti si aggiornano automaticamente ogni
+            minuto</span>
+          <button class="btn btn-ghost btn-sm toolbar-right" onclick="loadStats()">Aggiorna</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-prod" style="color:var(--accent)">–</div>
+            <div class="stat-label">Produttività / 5</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-pen" style="color:var(--yellow)">–</div>
+            <div class="stat-label">Penalità / 5</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-stress" style="color:var(--accent2)">–</div>
+            <div class="stat-label">Stress / 100</div>
+          </div>
+        </div>
+        <div class="logs-grid">
+          <div class="log-box">
+            <h3>Log Produttività</h3>
+            <div id="prod-logs"></div>
+          </div>
+          <div class="log-box">
+            <h3>Log Stress</h3>
+            <div id="stress-logs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUGGERIMENTI -->
+      <!-- SUGGERIMENTI -->
+      <div class="panel" id="panel-suggest">
+        <div class="toolbar">
+          <button class="btn btn-success btn-sm" onclick="markRead()">Segna come letto</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAllSuggestions()">🗑️ Elimina tutti</button>
+          <button class="btn btn-ghost btn-sm toolbar-right" onclick="loadSuggestions()">Aggiorna</button>
+        </div>
+        <div id="suggest-list">
+          <div class="empty">
+            <div class="empty-icon">—</div>
+            <div class="empty-text">Nessun suggerimento</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ MODAL NUOVO TASK ══ -->
+  <div class="modal-overlay" id="modal-task">
+    <div class="modal">
+      <h2>Nuovo Task</h2>
+      <div class="field"><label>Titolo *</label><input type="text" id="nt-title"
+          placeholder="Es. Studiare matematica" /></div>
+      <div class="field"><label>Descrizione</label><textarea id="nt-desc" rows="2"
+          placeholder="Opzionale..."></textarea></div>
+      <div class="slider-field">
+        <label
+          style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">
+          <span>Difficoltà *</span><span style="color:var(--muted);font-weight:400">/ 10</span>
+        </label>
+        <input type="hidden" id="nt-diff" value="1" />
+        <div class="slider-row">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--muted);">1</span>
+          <div class="slider-track">
+            <div class="slider-fill" id="diff-fill"></div>
+            <input type="range" id="diff-slider" min="1" max="10" value="1"
+              oninput="syncSlider('diff',this.value,1,10)" />
+          </div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--muted);">10</span>
+          <span class="slider-val" id="diff-val">1</span>
+        </div>
+      </div>
+      <div class="slider-field">
+        <label
+          style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">
+          <span>Importanza</span><span style="color:var(--muted);font-weight:400">/ 5</span>
+        </label>
+        <input type="hidden" id="nt-imp" value="1" />
+        <div class="slider-row">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--muted);">1</span>
+          <div class="slider-track">
+            <div class="slider-fill" id="imp-fill"></div>
+            <input type="range" id="imp-slider" min="1" max="5" value="1" oninput="syncSlider('imp',this.value,1,5)" />
+          </div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--muted);">5</span>
+          <span class="slider-val" id="imp-val">1</span>
+        </div>
+      </div>
+      <!-- DateTime Picker trigger -->
+      <div class="field dt-field" style="margin-bottom:16px">
+        <label>Scadenza *</label>
+        <div class="dt-trigger" id="dt-trigger" onclick="openDTPicker()">
+          <span id="dt-display" class="placeholder">Seleziona data e ora</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-task')">Annulla</button>
+        <button class="btn btn-primary" onclick="createTask()">Crea Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL SUBTASK ══ -->
+  <div class="modal-overlay" id="modal-subtask">
+    <div class="modal">
+      <h2>Subtask</h2>
+      <div class="toolbar" style="margin-bottom:12px;">
+        <input type="text" id="sub-input" placeholder="Nuova subtask..."
+          style="flex:1; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:9px 14px; color:var(--text); font-family:var(--sans); font-size:13px; outline:none;" />
+        <button class="btn btn-primary btn-sm" onclick="addSubtask()">Aggiungi</button>
+        <button class="btn btn-success btn-sm" onclick="completeSubtask()">Completa</button>
+      </div>
+      <div id="subtask-list" style="max-height:320px; overflow-y:auto;"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-subtask')">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DATETIME PICKER OVERLAY ══ -->
+  <div class="dt-overlay" id="dt-overlay">
+    <div class="dt-picker">
+      <div class="dt-picker-title">Seleziona data e ora</div>
+
+      <!-- Calendar header -->
+      <div class="dt-header">
+        <button class="dt-nav" onclick="dtChangeMonth(-1)">&#8249;</button>
+        <div class="dt-month-label" id="dt-month-label"></div>
+        <button class="dt-nav" onclick="dtChangeMonth(1)">&#8250;</button>
+      </div>
+
+      <div class="dt-weekdays">
+        <span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span>
+      </div>
+      <div class="dt-days" id="dt-days"></div>
+
+      <div class="dt-divider"></div>
+
+      <!-- Time dials -->
+      <div class="dt-time-label">Orario</div>
+      <div class="dt-clocks">
+        <div class="dt-clock-wrap">
+          <div class="dt-clock-lbl">Ore</div>
+          <div class="dt-clock" id="dt-clock-h">
+            <svg id="dt-svg-h" viewBox="0 0 120 120" width="120" height="120"></svg>
+            <div class="dt-clock-display" id="dt-h-display">00</div>
+          </div>
+        </div>
+        <div class="dt-colon">:</div>
+        <div class="dt-clock-wrap">
+          <div class="dt-clock-lbl">Minuti</div>
+          <div class="dt-clock" id="dt-clock-m">
+            <svg id="dt-svg-m" viewBox="0 0 120 120" width="120" height="120"></svg>
+            <div class="dt-clock-display" id="dt-m-display">00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dt-footer">
+        <button class="dt-btn dt-btn-cancel" onclick="closeDTPicker()">Annulla</button>
+        <button class="dt-btn dt-btn-ok" onclick="confirmDTPicker()">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ════════════════════════════════════════════
+    // STATE
+    // ════════════════════════════════════════════
+    let currentUser = null;
+    let selectedTaskId = null;
+    let selectedSubId = null;
+    let selectedSugId = null;
+
+    // datetime picker state
+    let dtYear = 0, dtMonth = 0, dtDay = null, dtHour = 0, dtMinute = 0;
+
+    // ════════════════════════════════════════════
+    // API
+    // ════════════════════════════════════════════
+    async function api(method, path, body) {
+      try {
+        const opts = { method, headers: { 'Content-Type': 'application/json' } };
+        if (body) opts.body = JSON.stringify(body);
+        const r = await fetch(path, opts);
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || r.statusText);
+        return data;
+      } catch (e) { toast(e.message, 'error'); return null; }
+    }
+
+    const GET = p => api('GET', p);
+    const POST = (p, b) => api('POST', p, b);
+    const PUT = p => api('PUT', p);
+    const DELETE = p => api('DELETE', p);
+
+    // ════════════════════════════════════════════
+    // TOAST
+    // ════════════════════════════════════════════
+    function toast(msg, type = 'info') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `show ${type}`;
+      setTimeout(() => t.className = '', 3000);
+    }
+
+    // ════════════════════════════════════════════
+    // AUTH
+    // ════════════════════════════════════════════
+    function switchAuthTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach((el, i) =>
+        el.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+      document.getElementById('login-form').style.display = tab === 'login' ? '' : 'none';
+      document.getElementById('register-form').style.display = tab === 'register' ? '' : 'none';
+    }
+
+    async function doLogin() {
+      const username = document.getElementById('l-user').value.trim();
+      const password = document.getElementById('l-pass').value.trim();
+      if (!username || !password) { toast('Inserisci username e password', 'error'); return; }
+      const res = await POST('/login', { username, password });
+      if (!res) return;
+      currentUser = res.user;
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'flex';
+      document.getElementById('top-username').textContent = currentUser.username;
+      refreshAll();
+      toast('Benvenuto ' + currentUser.username, 'success');
+    }
+
+    async function doRegister() {
+      const username = document.getElementById('r-user').value.trim();
+      const password = document.getElementById('r-pass').value.trim();
+      const email = document.getElementById('r-email').value.trim();
+      if (!username || !password || !email) { toast('Compila tutti i campi', 'error'); return; }
+      const res = await POST('/users', { username, password, email });
+      if (!res) return;
+      toast('Account creato! Ora accedi.', 'success');
+      switchAuthTab('login');
+      document.getElementById('l-user').value = username;
+    }
+
+    function doLogout() {
+      currentUser = null;
+      selectedTaskId = selectedSubId = selectedSugId = null;
+      document.getElementById('auth-screen').style.display = 'flex';
+      document.getElementById('app-screen').style.display = 'none';
+      document.getElementById('l-pass').value = '';
+    }
+
+    // ════════════════════════════════════════════
+    // NAV
+    // ════════════════════════════════════════════
+    function showPanel(name, el) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('panel-' + name).classList.add('active');
+
+      if (name === 'stats') {
+        startStatsAutoRefresh();
+        loadStats();
+      } else if (name === 'suggest') {
+        startSuggestionsAutoRefresh();
+        loadSuggestions();
+      } else {
+        stopStatsAutoRefresh();
+        stopSuggestionsAutoRefresh();
+      }
+    }
+    // ════════════════════════════════════════════
+    // TASKS
+    // ════════════════════════════════════════════
+    async function loadTasks() {
+      const status = document.getElementById('filter-status').value;
+      const url = `/users/${currentUser.id}/tasks` + (status ? `?status=${status}` : '');
+      const tasks = await GET(url);
+      if (!tasks) return;
+      const container = document.getElementById('task-list');
+      if (!tasks.length) {
+        container.innerHTML = `<div class="empty"><div class="empty-icon">—</div><div class="empty-text">Nessun task trovato</div></div>`;
+        return;
+      }
+      const now = new Date();
+      let html = `<table class="task-table"><thead><tr>
+    <th>TITOLO</th><th>DIFF.</th><th>IMP.</th><th>SCADENZA</th><th>STATUS</th>
+  </tr></thead><tbody>`;
+      for (const t of tasks) {
+        const deadline = new Date(t.deadline.replace(' ', 'T'));
+        const isOverdue = t.status === 'pending' && deadline < now;
+        const isDone = t.status === 'completed';
+        const diffColor = t.difficulty >= 8 ? 'var(--danger)' : t.difficulty >= 5 ? 'var(--yellow)' : 'var(--green)';
+        const statusPill = isDone
+          ? `<span class="pill pill-done">fatto</span>`
+          : isOverdue
+            ? `<span class="pill pill-overdue">scaduto</span>`
+            : `<span class="pill pill-pending">pending</span>`;
+        const dl = deadline.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        html += `<tr class="task-row ${isOverdue ? 'overdue' : ''} ${isDone ? 'done' : ''} ${selectedTaskId === t.id ? 'selected' : ''}"
+              onclick="selectTask(${t.id}, this)">
+      <td style="font-weight:500">${t.title}</td>
+      <td><div class="diff-bar"><div class="diff-dot" style="background:${diffColor}"></div><span style="font-family:var(--mono)">${t.difficulty}/10</span></div></td>
+      <td style="font-family:var(--mono);font-size:12px">${t.importance}/5</td>
+      <td style="font-family:var(--mono);font-size:12px;color:${isOverdue ? 'var(--danger)' : 'var(--muted)'}">${dl}</td>
+      <td>${statusPill}</td>
+    </tr>`;
+      }
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function selectTask(id, row) {
+      selectedTaskId = id;
+      document.querySelectorAll('.task-row').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+    }
+
+    function syncSlider(type, val, min, max) {
+      val = parseInt(val);
+      const pct = ((val - min) / (max - min)) * 100;
+      const color = (type === 'diff')
+        ? (val >= 8 ? 'var(--danger)' : val >= 5 ? 'var(--yellow)' : 'var(--green)')
+        : (val >= 4 ? 'var(--danger)' : val >= 3 ? 'var(--yellow)' : 'var(--green)');
+      document.getElementById(type + '-fill').style.width = pct + '%';
+      document.getElementById(type + '-fill').style.background = color;
+      document.getElementById(type + '-val').textContent = val;
+      document.getElementById(type + '-val').style.color = color;
+      document.getElementById('nt-' + (type === 'diff' ? 'diff' : 'imp')).value = val;
+    }
+
+    function openNewTaskModal() {
+      document.getElementById('nt-title').value = '';
+      document.getElementById('nt-desc').value = '';
+      document.getElementById('nt-imp').value = '3';
+      document.getElementById('dt-display').textContent = 'Seleziona data e ora';
+      document.getElementById('dt-display').classList.add('placeholder');
+      dtDay = null;
+      syncSlider('diff', 1, 1, 10);
+      syncSlider('imp', 1, 1, 5);
+      document.getElementById('diff-slider').value = 1;
+      document.getElementById('imp-slider').value = 1;
+      openModal('modal-task');
+    }
+
+    async function createTask() {
+      const title = document.getElementById('nt-title').value.trim();
+      const desc = document.getElementById('nt-desc').value.trim();
+      const diff = parseInt(document.getElementById('nt-diff').value) || parseInt(document.getElementById('diff-slider').value);
+      const imp = parseInt(document.getElementById('nt-imp').value) || parseInt(document.getElementById('imp-slider').value);
+      if (!title || !dtDay) { toast('Compila i campi obbligatori', 'error'); return; }
+      if (diff < 1 || diff > 10) { toast('Difficoltà tra 1 e 10', 'error'); return; }
+      if (imp < 1 || imp > 5) { toast('Importanza tra 1 e 5', 'error'); return; }
+      const pad = n => String(n).padStart(2, '0');
+      const deadline = `${dtYear}-${pad(dtMonth + 1)}-${pad(dtDay)} ${pad(dtHour)}:${pad(dtMinute)}:00`;
+      const res = await POST(`/users/${currentUser.id}/tasks`, { title, description: desc, difficulty: diff, importance: imp, deadline });
+      if (!res) return;
+      closeModal('modal-task');
+      toast('Task "' + res.title + '" creato!', 'success');
+      loadTasks();
+    }
+
+    async function completeTask() {
+      if (!selectedTaskId) { toast('Seleziona un task', 'error'); return; }
+      const res = await PUT(`/tasks/${selectedTaskId}/complete`);
+      if (!res) return;
+      toast('Task completato!', 'success');
+      selectedTaskId = null;
+      refreshAll();
+    }
+
+    async function deleteTask() {
+      if (!selectedTaskId) { toast('Seleziona un task', 'error'); return; }
+      if (!confirm('Eliminare questo task?')) return;
+      const res = await DELETE(`/tasks/${selectedTaskId}`);
+      if (!res) return;
+      toast('Task eliminato', 'info');
+      selectedTaskId = null;
+      loadTasks();
+    }
+
+    // ════════════════════════════════════════════
+    // SUBTASK
+    // ════════════════════════════════════════════
+    async function openSubtasksModal() {
+      if (!selectedTaskId) { toast('Seleziona un task', 'error'); return; }
+      selectedSubId = null;
+      await loadSubtasks();
+      openModal('modal-subtask');
+    }
+
+    async function loadSubtasks() {
+      const subs = await GET(`/tasks/${selectedTaskId}/subtasks`);
+      if (!subs) return;
+      const container = document.getElementById('subtask-list');
+      if (!subs.length) {
+        container.innerHTML = `<div class="empty" style="padding:30px"><div class="empty-icon">—</div><div class="empty-text">Nessuna subtask</div></div>`;
+        return;
+      }
+      container.innerHTML = subs.map(s => `
+    <div class="subtask-item ${s.is_completed ? 'done' : ''} ${selectedSubId === s.id ? 'selected' : ''}"
+         onclick="selectSub(${s.id}, this)">
+      <div class="subtask-check"></div>
+      <div style="flex:1">
+        <div style="font-size:13px;${s.is_completed ? 'text-decoration:line-through;color:var(--muted)' : ''}">${s.description}</div>
+        ${s.completed_at ? `<div style="font-size:10px;color:var(--muted);margin-top:2px">${s.completed_at.slice(0, 16).replace('T', ' ')}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function selectSub(id, el) {
+      selectedSubId = id;
+      document.querySelectorAll('.subtask-item').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    async function addSubtask() {
+      const desc = document.getElementById('sub-input').value.trim();
+      if (!desc) { toast('Inserisci una descrizione', 'error'); return; }
+      const res = await POST(`/tasks/${selectedTaskId}/subtasks`, { description: desc });
+      if (!res) return;
+      document.getElementById('sub-input').value = '';
+      loadSubtasks();
+    }
+
+    async function completeSubtask() {
+      if (!selectedSubId) { toast('Seleziona una subtask', 'error'); return; }
+      await PUT(`/subtasks/${selectedSubId}/complete`);
+      selectedSubId = null;
+      await loadSubtasks();
+      loadTasks();
+    }
+
+    // ════════════════════════════════════════════
+    // STATS
+    // ════════════════════════════════════════════
+    async function loadStats() {
+      console.log("🔄 Caricamento statistiche in corso..."); // per debug
+
+      const user = await GET(`/users/${currentUser.id}`);
+      if (user) {
+        document.getElementById('stat-prod').textContent = user.productivity_score || '–';
+        document.getElementById('stat-pen').textContent = user.penalty_level || '–';
+        document.getElementById('stat-stress').textContent = user.stress_score || '–';
+        document.getElementById('top-prod').textContent = (user.productivity_score || '–') + '/5';
+        document.getElementById('top-stress').textContent = (user.stress_score || '–') + '/100';
+      }
+
+      // === LOG PRODUTTIVITÀ ===
+      const prodLogs = await GET(`/users/${currentUser.id}/productivity_logs`);
+      const prodContainer = document.getElementById('prod-logs');
+      if (prodLogs && prodLogs.length > 0) {
+        const html = prodLogs.map(l => `
+            <div class="log-entry">
+                <div class="log-date">${l.logged_at ? l.logged_at.slice(0, 19).replace('T', ' ') : '—'}</div>
+                <div style="color:var(--accent); font-family:var(--mono); font-size:13px; margin:4px 0;">
+                    ${l.score}/5
+                </div>
+                <div style="font-size:12.5px; line-height:1.4;">${l.comment || 'Nessun commento'}</div>
+            </div>
+        `).join('');
+        prodContainer.innerHTML = html;
+        console.log(`✅ ${prodLogs.length} log produttività caricati`);
+      } else {
+        prodContainer.innerHTML = `<div style="color:var(--muted);font-size:12px">Nessun log produttività ancora</div>`;
+      }
+
+      // === LOG STRESS ===
+      const stressLogs = await GET(`/users/${currentUser.id}/stress_logs`);
+      const stressContainer = document.getElementById('stress-logs');
+      if (stressLogs && stressLogs.length > 0) {
+        const html = stressLogs.map(l => `
+            <div class="log-entry">
+                <div class="log-date">${l.evaluated_at ? l.evaluated_at.slice(0, 19).replace('T', ' ') : '—'}</div>
+                <div style="color:var(--accent2); font-family:var(--mono); font-size:13px; margin:4px 0;">
+                    ${l.stress_score}/100
+                </div>
+            </div>
+        `).join('');
+        stressContainer.innerHTML = html;
+        console.log(`✅ ${stressLogs.length} log stress caricati`);
+      } else {
+        stressContainer.innerHTML = `<div style="color:var(--muted);font-size:12px">Nessun log stress ancora</div>`;
+      }
+
+      toast('Statistiche aggiornate', 'success');
+    }
+    // ════════════════════════════════════════════
+    // SUGGERIMENTI
+    // ════════════════════════════════════════════
+    async function loadSuggestions() {
+      const sug = await GET(`/users/${currentUser.id}/suggestions`);
+      if (!sug) return;
+      const container = document.getElementById('suggest-list');
+      if (!sug.length) {
+        container.innerHTML = `<div class="empty"><div class="empty-icon">—</div><div class="empty-text">Nessun suggerimento</div></div>`;
+        return;
+      }
+      container.innerHTML = sug.map(s => `
+    <div class="suggest-card ${s.is_read ? 'read' : ''} ${selectedSugId === s.id ? 'selected' : ''}" onclick="selectSug(${s.id}, this)">
+      <div class="suggest-status ${s.is_read ? 'done' : 'unread'}"></div>
+      <div class="suggest-body">
+        <div class="suggest-task">${s.task_title || 'Task #' + s.task_id}</div>
+        <div class="suggest-text">${s.suggestion_text}</div>
+        <div class="suggest-date">${s.created_at.slice(0, 16).replace('T', ' ')}</div>
+      </div>
+    </div>`).join('');
+    }
+
+    function selectSug(id, el) {
+      selectedSugId = id;
+      document.querySelectorAll('.suggest-card').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    async function markRead() {
+      if (!selectedSugId) { toast('Seleziona un suggerimento', 'error'); return; }
+      await PUT(`/suggestions/${selectedSugId}/read`);
+      selectedSugId = null;
+      toast('Segnato come letto', 'success');
+      loadSuggestions();
+    }
+
+    // ════════════════════════════════════════════
+    // MODAL HELPERS
+    // ════════════════════════════════════════════
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.querySelectorAll('.modal-overlay').forEach(el =>
+      el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); }));
+
+    function refreshAll() { loadTasks(); loadStats(); loadSuggestions(); }
+
+    // ════════════════════════════════════════════
+    // DATETIME PICKER
+    // ════════════════════════════════════════════
+
+    const MONTHS_IT = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
+      'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+
+    function openDTPicker() {
+      const now = new Date();
+      if (!dtDay) {
+        dtYear = now.getFullYear();
+        dtMonth = now.getMonth();
+        dtDay = now.getDate();
+        dtHour = now.getHours();
+        dtMinute = now.getMinutes();
+      }
+      renderCalendar();
+      renderDial('h', dtHour, 24);
+      renderDial('m', dtMinute, 60);
+      document.getElementById('dt-overlay').classList.add('open');
+    }
+
+    function closeDTPicker() {
+      document.getElementById('dt-overlay').classList.remove('open');
+    }
+
+    function confirmDTPicker() {
+      if (!dtDay) { toast('Seleziona una data', 'error'); return; }
+      const pad = n => String(n).padStart(2, '0');
+      const label = `${pad(dtDay)}/${pad(dtMonth + 1)}/${dtYear}  ${pad(dtHour)}:${pad(dtMinute)}`;
+      const disp = document.getElementById('dt-display');
+      disp.textContent = label;
+      disp.classList.remove('placeholder');
+      closeDTPicker();
+    }
+
+    function dtChangeMonth(dir) {
+      dtMonth += dir;
+      if (dtMonth < 0) { dtMonth = 11; dtYear--; }
+      if (dtMonth > 11) { dtMonth = 0; dtYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('dt-month-label').textContent = `${MONTHS_IT[dtMonth]} ${dtYear}`;
+
+      const container = document.getElementById('dt-days');
+      const today = new Date();
+      const firstDay = new Date(dtYear, dtMonth, 1).getDay(); // 0=Sun
+      const daysInMonth = new Date(dtYear, dtMonth + 1, 0).getDate();
+      const daysInPrev = new Date(dtYear, dtMonth, 0).getDate();
+
+      // Monday-first offset
+      const offset = (firstDay + 6) % 7;
+
+      let html = '';
+
+      // Prev month trailing days
+      for (let i = offset - 1; i >= 0; i--) {
+        html += `<div class="dt-day other-month">${daysInPrev - i}</div>`;
+      }
+
+      // Current month
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === today.getDate() && dtMonth === today.getMonth() && dtYear === today.getFullYear();
+        const isSelected = d === dtDay && dtMonth === dtMonth && dtYear === dtYear;
+        let cls = 'dt-day';
+        if (isSelected) cls += ' selected';
+        else if (isToday) cls += ' today';
+        html += `<div class="${cls}" onclick="selectDay(${d})">${d}</div>`;
+      }
+
+      // Next month leading days
+      const totalCells = offset + daysInMonth;
+      const remaining = (7 - (totalCells % 7)) % 7;
+      for (let d = 1; d <= remaining; d++) {
+        html += `<div class="dt-day other-month">${d}</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function selectDay(d) {
+      dtDay = d;
+      renderCalendar();
+    }
+
+    /* ── Circular dial ── */
+    function renderDial(type, value, total) {
+      const svgId = `dt-svg-${type}`;
+      const dispId = `dt-${type}-display`;
+      const svg = document.getElementById(svgId);
+      const cx = 60, cy = 60, r = 50;
+
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById(dispId).textContent = pad(value);
+
+      // Build tick marks
+      const steps = type === 'h' ? 24 : 12; // 24 hours or 12×5-min marks
+      const tickStep = total / steps;
+      let ticks = '';
+      for (let i = 0; i < steps; i++) {
+        const angle = (i / steps) * 360 - 90;
+        const rad = angle * Math.PI / 180;
+        const isMajor = i % (type === 'h' ? 6 : 3) === 0;
+        const innerR = isMajor ? 40 : 44;
+        const outerR = 50;
+        const x1 = cx + innerR * Math.cos(rad);
+        const y1 = cy + innerR * Math.sin(rad);
+        const x2 = cx + outerR * Math.cos(rad);
+        const y2 = cy + outerR * Math.sin(rad);
+        ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#22222e" stroke-width="${isMajor ? 2 : 1}"/>`;
+      }
+
+      // Arc for current value
+      const fraction = value / total;
+      const arcAngle = fraction * 360;
+      const arcRad = (arcAngle - 90) * Math.PI / 180;
+      const startX = cx;
+      const startY = cy - r;
+      const endX = cx + r * Math.cos(arcRad);
+      const endY = cy + r * Math.sin(arcRad);
+      const largeArc = arcAngle > 180 ? 1 : 0;
+      const arcPath = fraction > 0
+        ? `<path d="M ${startX} ${startY} A ${r} ${r} 0 ${largeArc} 1 ${endX} ${endY}" fill="none" stroke="#7c6aff" stroke-width="3" stroke-linecap="round"/>`
+        : '';
+
+      // Dot on arc end
+      const dot = fraction > 0
+        ? `<circle cx="${endX}" cy="${endY}" r="6" fill="#7c6aff"/>`
+        : `<circle cx="${startX}" cy="${startY}" r="6" fill="#22222e" stroke="#7c6aff" stroke-width="2"/>`;
+
+      svg.innerHTML = `
+    <!-- Track -->
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e1e28" stroke-width="3"/>
+    ${ticks}
+    ${arcPath}
+    ${dot}
+  `;
+
+      // Add drag interaction
+      addDialInteraction(type, total);
+    }
+
+    function addDialInteraction(type, total) {
+      const el = document.getElementById(`dt-clock-${type}`);
+      el.onpointerdown = null; // reset
+
+      const getAngle = (e) => {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = (e.clientX || e.touches?.[0]?.clientX) - cx;
+        const dy = (e.clientY || e.touches?.[0]?.clientY) - cy;
+        let angle = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+        if (angle < 0) angle += 360;
+        return angle;
+      };
+
+      const applyAngle = (angle) => {
+        let val = Math.round((angle / 360) * total) % total;
+        if (type === 'h') {
+          dtHour = val;
+          renderDial('h', dtHour, 24);
+        } else {
+          dtMinute = val;
+          renderDial('m', dtMinute, 60);
+        }
+      };
+
+      let dragging = false;
+
+      el.addEventListener('pointerdown', e => {
+        dragging = true;
+        el.setPointerCapture(e.pointerId);
+        applyAngle(getAngle(e));
+      });
+
+      el.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        applyAngle(getAngle(e));
+      });
+
+      el.addEventListener('pointerup', () => { dragging = false; });
+      el.addEventListener('pointercancel', () => { dragging = false; });
+    }
+
+    // Close DT overlay on outside click
+    document.getElementById('dt-overlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('dt-overlay')) closeDTPicker();
+    });
+
+    // Auto-refresh stats ogni 15 secondi quando la scheda Statistiche è attiva
+    let statsRefreshInterval = null;
+
+    function startStatsAutoRefresh() {
+      if (statsRefreshInterval) clearInterval(statsRefreshInterval);
+      statsRefreshInterval = setInterval(() => {
+        if (document.getElementById('panel-stats').classList.contains('active')) {
+          loadStats();
+        }
+      }, 15000); // ogni 15 secondi
+    }
+
+    function stopStatsAutoRefresh() {
+      if (statsRefreshInterval) {
+        clearInterval(statsRefreshInterval);
+        statsRefreshInterval = null;
+      }
+    }
+
+    // Miglioriamo loadStats con feedback
+    async function loadStats() {
+      toast('Aggiornamento statistiche...', 'info');
+
+      const user = await GET(`/users/${currentUser.id}`);
+      if (user) {
+        document.getElementById('stat-prod').textContent = user.productivity_score || '–';
+        document.getElementById('stat-pen').textContent = user.penalty_level || '–';
+        document.getElementById('stat-stress').textContent = user.stress_score || '–';
+        document.getElementById('top-prod').textContent = (user.productivity_score || '–') + '/5';
+        document.getElementById('top-stress').textContent = (user.stress_score || '–') + '/100';
+      }
+
+      const prodLogs = await GET(`/users/${currentUser.id}/productivity_logs`);
+      if (prodLogs) {
+        const html = prodLogs.length
+          ? prodLogs.map(l => `
+                <div class="log-entry">
+                    <div class="log-date">${l.logged_at ? l.logged_at.slice(0, 16).replace('T', ' ') : ''}</div>
+                    <div style="color:var(--accent);font-family:var(--mono);font-size:12px;margin:3px 0">${l.score}/5</div>
+                    <div>${l.comment}</div>
+                </div>`).join('')
+          : '<div style="color:var(--muted);font-size:12px">Nessun log disponibile</div>';
+        document.getElementById('prod-logs').innerHTML = html;
+      }
+
+      const stressLogs = await GET(`/users/${currentUser.id}/stress_logs`);
+      if (stressLogs) {
+        const html = stressLogs.length
+          ? stressLogs.map(l => `
+                <div class="log-entry">
+                    <div class="log-date">${l.evaluated_at ? l.evaluated_at.slice(0, 16).replace('T', ' ') : ''}</div>
+                    <div style="color:var(--accent2);font-family:var(--mono);font-size:12px;margin-top:3px">${l.stress_score}/100</div>
+                </div>`).join('')
+          : '<div style="color:var(--muted);font-size:12px">Nessun log disponibile</div>';
+        document.getElementById('stress-logs').innerHTML = html;
+      }
+
+      toast('Statistiche aggiornate', 'success');
+    }
+
+    // ════════════════════════════════════════════
+    // AUTO-REFRESH SUGGERIMENTI
+    // ════════════════════════════════════════════
+    let suggestionsRefreshInterval = null;
+
+    function startSuggestionsAutoRefresh() {
+      if (suggestionsRefreshInterval) clearInterval(suggestionsRefreshInterval);
+      suggestionsRefreshInterval = setInterval(() => {
+        if (document.getElementById('panel-suggest').classList.contains('active')) {
+          loadSuggestions();
+        }
+      }, 15000); // ogni 15 secondi
+    }
+
+    function stopSuggestionsAutoRefresh() {
+      if (suggestionsRefreshInterval) {
+        clearInterval(suggestionsRefreshInterval);
+        suggestionsRefreshInterval = null;
+      }
+    }
+
+    // Miglioriamo loadSuggestions
+    async function loadSuggestions() {
+      console.log("🔄 Caricamento suggerimenti...");
+      const sug = await GET(`/users/${currentUser.id}/suggestions`);
+      const container = document.getElementById('suggest-list');
+
+      if (!sug || sug.length === 0) {
+        container.innerHTML = `<div class="empty"><div class="empty-icon">—</div><div class="empty-text">Nessun suggerimento al momento</div></div>`;
+        return;
+      }
+
+      const html = sug.map(s => `
+        <div class="suggest-card ${s.is_read ? 'read' : ''} ${selectedSugId === s.id ? 'selected' : ''}" 
+             onclick="selectSug(${s.id}, this)">
+            <div class="suggest-status ${s.is_read ? 'done' : 'unread'}"></div>
+            <div class="suggest-body">
+                <div class="suggest-task">${s.task_title || 'Task #' + s.task_id}</div>
+                <div class="suggest-text">${s.suggestion_text}</div>
+                <div class="suggest-date">${s.created_at ? s.created_at.slice(0, 19).replace('T', ' ') : ''}</div>
+            </div>
+        </div>
+    `).join('');
+
+      container.innerHTML = html;
+      console.log(`✅ ${sug.length} suggerimenti caricati`);
+    }
+
+    // Elimina tutti i suggerimenti
+    async function deleteAllSuggestions() {
+      if (!confirm("🗑️ Eliminare TUTTI i suggerimenti? Questa azione è irreversibile.")) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`/users/${currentUser.id}/suggestions`, {
+          method: 'DELETE'
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          toast('Tutti i suggerimenti eliminati', 'success');
+          loadSuggestions();
+        } else {
+          toast(data.error || 'Errore durante l\'eliminazione', 'error');
+        }
+      } catch (e) {
+        toast('Errore di connessione', 'error');
+      }
+    }
+  </script>
+</body>
+
+</html>
